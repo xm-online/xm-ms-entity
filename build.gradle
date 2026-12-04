@@ -56,8 +56,23 @@ dependencyManagement {
             entry "ant-antlr"
             entry "ant-junit"
         }
+        dependencySet(group: "org.jline", version: jlineVersion) {
+            entry "jansi"
+            entry "jline-builtins"
+            entry "jline-console"
+            entry "jline-native"
+            entry "jline-reader"
+            entry "jline-style"
+            entry "jline-terminal"
+            entry "jline-terminal-jansi"
+            entry "jline-terminal-jna"
+            entry "jline-terminal-jni"
+        }
         dependency "com.github.luben:zstd-jni:${zstdJniVersion}"
         dependency "at.yawk.lz4:lz4-java:${lz4JavaVersion}"
+        dependency "com.google.guava:guava:${guavaVersion}"
+        dependency "org.xerial.snappy:snappy-java:${snappyJavaVersion}"
+        dependency "org.json:json:${orgJsonVersion}"
         dependency "org.springframework.retry:spring-retry:${springRetryVersion}"
         dependency "commons-fileupload:commons-fileupload:${commonsFileuploadVersion}"
     }
