@@ -43,6 +43,17 @@ public class CustomMetricsConfiguration implements RefreshableConfiguration {
         this.mappingPath = "/config/tenants/{tenantName}/" + appName + "/metrics.yml";
     }
 
+    /**
+     * Metrics configured for the tenant; empty when there are none.
+     * <p>
+     * Must stay public: it has no usages in Java code, it is called by name from the SpEL expression of the
+     * {@code metric} option in the LEP point descriptor ({@code lep-points/*.json}), which lists the possible
+     * LEP keys for the flow editor.
+     */
+    public List<CustomMetric> findAllMetrics(String tenantKey) {
+        return List.copyOf(configuration.getOrDefault(tenantKey, emptyList()));
+    }
+
     public void onRefresh(final String updatedKey, final String config) {
         try {
             String tenant = this.matcher.extractUriTemplateVariables(mappingPath, updatedKey).get("tenantName");
