@@ -11,6 +11,7 @@ import com.icthh.xm.commons.tenant.TenantContextHolder;
 import com.icthh.xm.commons.tenant.TenantKey;
 import com.icthh.xm.ms.entity.AbstractJupiterUnitTest;
 import com.icthh.xm.ms.entity.config.ApplicationProperties;
+import com.icthh.xm.ms.entity.domain.template.Template;
 import java.util.Map;
 import java.util.Optional;
 import lombok.SneakyThrows;
@@ -62,6 +63,16 @@ public class XmEntityTemplatesSpecServiceUnitTest extends AbstractJupiterUnitTes
         assertThatThrownBy(() -> target.findTemplate("BAD_KEY"))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("Template query not found: BAD_KEY");
+    }
+
+    @Test
+    public void shouldFindAllTemplates() {
+        String key = URL.replace("{tenantName}", TENANT);
+        target.onRefresh(key, "A:\n    query: typeKey:A\nB:\n    query: typeKey:B\n");
+        assertThat(target.findAllTemplates()).extracting(Template::getKey).containsExactlyInAnyOrder("A", "B");
+
+        target.onRefresh(key, "");
+        assertThat(target.findAllTemplates()).isEmpty();
     }
 
     @Test

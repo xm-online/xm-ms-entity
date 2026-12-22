@@ -5,10 +5,12 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 
 import com.icthh.xm.commons.config.client.api.RefreshableConfiguration;
 import com.icthh.xm.commons.exceptions.EntityNotFoundException;
+import com.icthh.xm.commons.logging.aop.IgnoreLogginAspect;
 import com.icthh.xm.commons.tenant.TenantContextHolder;
 import com.icthh.xm.commons.tenant.YamlMapperUtils;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,6 +42,19 @@ public class XmEntityJpqlTemplatesService implements RefreshableConfiguration {
     /** tenant → template key → template (built by refreshFinished). */
     private volatile Map<String, Map<String, JpqlTemplate>> templatesByTenant = Map.of();
     private final TenantContextHolder tenantContextHolder;
+
+    /**
+     * JPQL templates of the current tenant; empty when there are none.
+     * <p>
+     * Must stay public: it has no usages in Java code, it is called by name from the SpEL expression of the
+     * {@code jpqlTemplate} option in the LEP point descriptor ({@code lep-points/*.json}), which lists the possible
+     * LEP keys for the flow editor.
+     */
+    @IgnoreLogginAspect
+    public Collection<JpqlTemplate> findAllTemplates() {
+        String tenant = getRequiredTenantKeyValue(tenantContextHolder);
+        return List.copyOf(templatesByTenant.getOrDefault(tenant, Map.of()).values());
+    }
 
     public JpqlTemplate getTemplate(String templateKey) {
         String tenant = getRequiredTenantKeyValue(tenantContextHolder);

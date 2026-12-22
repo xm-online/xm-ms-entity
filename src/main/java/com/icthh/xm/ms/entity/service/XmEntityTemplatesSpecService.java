@@ -3,6 +3,7 @@ package com.icthh.xm.ms.entity.service;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 import com.google.common.collect.Maps;
+import com.icthh.xm.commons.logging.aop.IgnoreLogginAspect;
 import com.icthh.xm.commons.search.utils.QueryParserUtil;
 import com.icthh.xm.commons.tenant.YamlMapperUtils;
 import tools.jackson.core.type.TypeReference;
@@ -21,7 +22,9 @@ import org.apache.commons.lang3.text.StrSubstitutor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.AntPathMatcher;
 
+import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import tools.jackson.dataformat.yaml.YAMLMapper;
@@ -37,6 +40,18 @@ public class XmEntityTemplatesSpecService implements RefreshableConfiguration {
     private final ConcurrentHashMap<String, Map<String, Template>> templates = new ConcurrentHashMap<>();
     private final ApplicationProperties applicationProperties;
     private final TenantContextHolder tenantContextHolder;
+
+    /**
+     * Search templates of the current tenant; empty when there are none.
+     * <p>
+     * Must stay public: it has no usages in Java code, it is called by name from the SpEL expression of the
+     * {@code searchTemplate} option in the LEP point descriptor ({@code lep-points/*.json}), which lists the possible
+     * LEP keys for the flow editor.
+     */
+    @IgnoreLogginAspect
+    public Collection<Template> findAllTemplates() {
+        return List.copyOf(templates.getOrDefault(getTenantKeyValue(), Map.of()).values());
+    }
 
     public String findTemplate(String key) {
         Template template = getTemplates().get(key);

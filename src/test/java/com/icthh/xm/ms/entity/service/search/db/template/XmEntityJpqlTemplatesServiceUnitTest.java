@@ -61,6 +61,16 @@ public class XmEntityJpqlTemplatesServiceUnitTest extends AbstractJupiterUnitTes
     }
 
     @Test
+    public void findsAllTemplatesOfTenant() {
+        assertThat(service.findAllTemplates()).isEmpty();
+
+        refresh(FILE_KEY, "A:\n  query: \"entity.name = :name\"\n");
+        refresh(FOLDER_KEY_A, "B:\n  query: \"entity.key = :key\"\n");
+
+        assertThat(service.findAllTemplates()).extracting(JpqlTemplate::getKey).containsExactlyInAnyOrder("A", "B");
+    }
+
+    @Test
     public void templateWithoutQueryIsIgnoredOnRefresh() {
         refresh(FILE_KEY, "EMPTY:\n  type: RAW\n");
         assertThatThrownBy(() -> service.getTemplate("EMPTY")).isInstanceOf(EntityNotFoundException.class);
